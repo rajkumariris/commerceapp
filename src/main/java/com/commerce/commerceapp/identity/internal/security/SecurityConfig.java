@@ -1,7 +1,7 @@
 package com.commerce.commerceapp.identity.internal.security;
 
-import com.commerce.commerceapp.identity.internal.service.BootstrapAdminProperties;
-import com.commerce.commerceapp.identity.internal.service.JwtProperties;
+import com.commerce.commerceapp.identity.internal.services.BootstrapAdminProperties;
+import com.commerce.commerceapp.identity.internal.services.JwtProperties;
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
