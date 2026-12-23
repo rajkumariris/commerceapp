@@ -34,16 +34,12 @@ public record UpdateProductRequest(
 
         @NotNull(message = "Stock quantity is required")
         @Min(value = 0, message = "Stock quantity must be zero or greater")
-        Integer stockQuantity,
-
-        @Size(max = 500, message = "Image URL must not exceed 500 characters")
-        String imageUrl
+        Integer stockQuantity
 ) {
     public UpdateProductRequest {
         name = name == null ? null : name.trim();
         description = description == null ? null : description.trim();
         category = category == null ? null : category.trim();
         currency = currency == null ? null : currency.trim().toUpperCase(Locale.ROOT);
-        imageUrl = imageUrl == null ? null : imageUrl.trim();
     }
 }
