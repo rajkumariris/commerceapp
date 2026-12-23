@@ -1,7 +1,7 @@
 package com.commerce.commerceapp.identity;
 
-import com.commerce.commerceapp.identity.internal.repository.RefreshTokenRepository;
-import com.commerce.commerceapp.identity.internal.repository.UserRepository;
+import com.commerce.commerceapp.identity.internal.repositories.RefreshTokenRepository;
+import com.commerce.commerceapp.identity.internal.repositories.UserRepository;
 import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -314,6 +314,44 @@ class IdentityIntegrationTest {
                                 """))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("LAST_ADMIN"));
+    }
+
+    @Test
+    void customerCanRegisterAsSellerAndReceiveUpdatedTokens() throws Exception {
+        // Unauthenticated request is rejected
+        mockMvc.perform(post("/api/v1/auth/register-seller"))
+                .andExpect(status().isUnauthorized());
+
+        String registerJson = registerUser("seller-self@example.com", "Password123!", "Self Seller");
+        String customerToken = JsonPath.read(registerJson, "$.accessToken");
+        String customerRefreshToken = JsonPath.read(registerJson, "$.refreshToken");
+
+        // Customer registers themselves as seller
+        MvcResult sellerResult = mockMvc.perform(post("/api/v1/auth/register-seller")
+                        .header("Authorization", "Bearer " + customerToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.tokenType").value("Bearer"))
+                .andExpect(jsonPath("$.accessToken").isNotEmpty())
+                .andExpect(jsonPath("$.refreshToken").isNotEmpty())
+                .andExpect(jsonPath("$.user.email").value("seller-self@example.com"))
+                .andExpect(jsonPath("$.user.roles", containsInAnyOrder("CUSTOMER", "SELLER")))
+                .andReturn();
+
+        String newAccessToken = JsonPath.read(sellerResult.getResponse().getContentAsString(), "$.accessToken");
+
+        // Previous refresh token was revoked when roles changed
+        mockMvc.perform(post("/api/v1/auth/refresh")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"refreshToken": "%s"}
+                                """.formatted(customerRefreshToken)))
+                .andExpect(status().isUnauthorized());
+
+        // Calling register-seller again returns 409 Conflict
+        mockMvc.perform(post("/api/v1/auth/register-seller")
+                        .header("Authorization", "Bearer " + newAccessToken))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("ALREADY_A_SELLER"));
     }
 
     private String registerUser(String email, String password, String fullName) throws Exception {
