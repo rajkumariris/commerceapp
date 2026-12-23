@@ -35,8 +35,7 @@ public class AuthController {
         AuthService.AuthResult result = authService.register(
                 request.email(),
                 request.password(),
-                request.fullName()
-        );
+                request.fullName());
         return ResponseEntity.status(HttpStatus.CREATED).body(AuthResponse.from(result));
     }
 

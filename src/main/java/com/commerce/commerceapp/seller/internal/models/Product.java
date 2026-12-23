@@ -24,10 +24,8 @@ import java.util.Locale;
 import java.util.UUID;
 
 @Entity
-@Table(
-        name = "seller_products",
-        uniqueConstraints = @UniqueConstraint(name = "uk_seller_products_seller_sku", columnNames = {"seller_id", "sku"})
-)
+@Table(name = "seller_products", uniqueConstraints = @UniqueConstraint(name = "uk_seller_products_seller_sku", columnNames = {
+        "seller_id", "sku" }))
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class Product {
@@ -90,8 +88,7 @@ public class Product {
             String currency,
             int stockQuantity,
             String imageUrl,
-            ProductStatus status
-    ) {
+            ProductStatus status) {
         this.id = id;
         this.sellerId = sellerId;
         this.sku = normalizeSku(sku);
@@ -146,8 +143,7 @@ public class Product {
             BigDecimal price,
             String currency,
             int stockQuantity,
-            String imageUrl
-    ) {
+            String imageUrl) {
         this.name = name.trim();
         this.description = normalizeOptional(description);
         this.category = category.trim();
@@ -163,5 +159,9 @@ public class Product {
 
     public void updateStock(int stockQuantity) {
         this.stockQuantity = stockQuantity;
+    }
+
+    public void updateImageUrl(String imageUrl) {
+        this.imageUrl = normalizeOptional(imageUrl);
     }
 }

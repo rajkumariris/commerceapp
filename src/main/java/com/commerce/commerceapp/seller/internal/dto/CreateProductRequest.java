@@ -41,9 +41,6 @@ public record CreateProductRequest(
         @Min(value = 0, message = "Stock quantity must be zero or greater")
         Integer stockQuantity,
 
-        @Size(max = 500, message = "Image URL must not exceed 500 characters")
-        String imageUrl,
-
         ProductStatus status
 ) {
     public CreateProductRequest {
@@ -52,6 +49,5 @@ public record CreateProductRequest(
         description = description == null ? null : description.trim();
         category = category == null ? null : category.trim();
         currency = currency == null ? null : currency.trim().toUpperCase(Locale.ROOT);
-        imageUrl = imageUrl == null ? null : imageUrl.trim();
     }
 }
