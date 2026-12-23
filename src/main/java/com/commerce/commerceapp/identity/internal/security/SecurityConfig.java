@@ -53,7 +53,7 @@ public class SecurityConfig {
                                                                 "/api/v1/auth/refresh",
                                                                 "/api/v1/auth/logout")
                                                 .permitAll()
-                                                .requestMatchers(HttpMethod.GET, "/uploads/**").permitAll()
+                                                .requestMatchers(HttpMethod.GET, "/uploads/**", "/api/v1/store/products/**").permitAll()
                                                 .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
                                                 .anyRequest().authenticated())
                                 .oauth2ResourceServer(oauth2 -> oauth2
