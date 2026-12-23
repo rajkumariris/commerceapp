@@ -35,45 +35,50 @@ import java.nio.charset.StandardCharsets;
 @EnableConfigurationProperties({ JwtProperties.class, BootstrapAdminProperties.class })
 public class SecurityConfig {
 
-    @Bean
-    SecurityFilterChain securityFilterChain(
-            HttpSecurity http,
-            JwtDecoder jwtDecoder,
-            JwtAuthenticationConverter jwtAuthenticationConverter,
-            @Qualifier("handlerExceptionResolver") HandlerExceptionResolver exceptionResolver
-    ) throws Exception {
-        return http
-                .csrf(AbstractHttpConfigurer::disable)
-                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .authorizeHttpRequests(auth -> auth
-                        .requestMatchers(HttpMethod.POST,
-                                "/api/v1/auth/register",
-                                "/api/v1/auth/login",
-                                "/api/v1/auth/refresh",
-                                "/api/v1/auth/logout"
-                        ).permitAll()
-                        .requestMatchers(HttpMethod.GET, "/uploads/**").permitAll()
-                        .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
-                        .anyRequest().authenticated()
-                )
-                .oauth2ResourceServer(oauth2 -> oauth2
-                        .jwt(jwt -> jwt
-                                .decoder(jwtDecoder)
-                                .jwtAuthenticationConverter(jwtAuthenticationConverter)
-                        )
-                        .authenticationEntryPoint((request, response, authException) ->
-                                exceptionResolver.resolveException(request, response, null, authException))
-                        .accessDeniedHandler((request, response, accessDeniedException) ->
-                                exceptionResolver.resolveException(request, response, null, accessDeniedException))
-                )
-                .exceptionHandling(ex -> ex
-                        .authenticationEntryPoint((request, response, authException) ->
-                                exceptionResolver.resolveException(request, response, null, authException))
-                        .accessDeniedHandler((request, response, accessDeniedException) ->
-                                exceptionResolver.resolveException(request, response, null, accessDeniedException))
-                )
-                .build();
-    }
+        @Bean
+        SecurityFilterChain securityFilterChain(
+                        HttpSecurity http,
+                        JwtDecoder jwtDecoder,
+                        JwtAuthenticationConverter jwtAuthenticationConverter,
+                        @Qualifier("handlerExceptionResolver") HandlerExceptionResolver exceptionResolver)
+                        throws Exception {
+                return http
+                                .csrf(AbstractHttpConfigurer::disable)
+                                .sessionManagement(session -> session
+                                                .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                                .authorizeHttpRequests(auth -> auth
+                                                .requestMatchers(HttpMethod.POST,
+                                                                "/api/v1/auth/register",
+                                                                "/api/v1/auth/login",
+                                                                "/api/v1/auth/refresh",
+                                                                "/api/v1/auth/logout")
+                                                .permitAll()
+                                                .requestMatchers(HttpMethod.GET, "/uploads/**").permitAll()
+                                                .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
+                                                .anyRequest().authenticated())
+                                .oauth2ResourceServer(oauth2 -> oauth2
+                                                .jwt(jwt -> jwt
+                                                                .decoder(jwtDecoder)
+                                                                .jwtAuthenticationConverter(jwtAuthenticationConverter))
+                                                .authenticationEntryPoint((request, response,
+                                                                authException) -> exceptionResolver.resolveException(
+                                                                                request, response, null, authException))
+                                                .accessDeniedHandler((request, response,
+                                                                accessDeniedException) -> exceptionResolver
+                                                                                .resolveException(request, response,
+                                                                                                null,
+                                                                                                accessDeniedException)))
+                                .exceptionHandling(ex -> ex
+                                                .authenticationEntryPoint((request, response,
+                                                                authException) -> exceptionResolver.resolveException(
+                                                                                request, response, null, authException))
+                                                .accessDeniedHandler((request, response,
+                                                                accessDeniedException) -> exceptionResolver
+                                                                                .resolveException(request, response,
+                                                                                                null,
+                                                                                                accessDeniedException)))
+                                .build();
+        }
 
         @Bean
         PasswordEncoder passwordEncoder() {

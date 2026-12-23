@@ -26,8 +26,7 @@ public class LocalFileStorageService {
             "image/jpg", ".jpg",
             "image/png", ".png",
             "image/webp", ".webp",
-            "image/gif", ".gif"
-    );
+            "image/gif", ".gif");
 
     private final Path rootLocation;
     private final Path productsLocation;
@@ -40,7 +39,8 @@ public class LocalFileStorageService {
         try {
             Files.createDirectories(this.productsLocation);
         } catch (IOException ex) {
-            throw new IllegalStateException("Could not initialize local storage directory: " + this.productsLocation, ex);
+            throw new IllegalStateException("Could not initialize local storage directory: " + this.productsLocation,
+                    ex);
         }
     }
 
@@ -55,7 +55,8 @@ public class LocalFileStorageService {
         String contentType = file.getContentType();
         String extension = contentType == null ? null : ALLOWED_IMAGE_TYPES.get(contentType.toLowerCase());
         if (extension == null) {
-            throw new BadRequestException("UNSUPPORTED_FILE_TYPE", "Only JPEG, PNG, WebP, and GIF images are supported");
+            throw new BadRequestException("UNSUPPORTED_FILE_TYPE",
+                    "Only JPEG, PNG, WebP, and GIF images are supported");
         }
 
         String filename = UUID.randomUUID() + extension;
@@ -98,4 +99,3 @@ public class LocalFileStorageService {
         return rootLocation;
     }
 }
-

@@ -5,8 +5,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 @ConfigurationProperties(prefix = "app.storage")
 public record StorageProperties(
         String localDir,
-        long maxImageSizeBytes
-) {
+        long maxImageSizeBytes) {
     public StorageProperties {
         if (localDir == null || localDir.isBlank()) {
             localDir = "./uploads";
@@ -16,4 +15,3 @@ public record StorageProperties(
         }
     }
 }
-
